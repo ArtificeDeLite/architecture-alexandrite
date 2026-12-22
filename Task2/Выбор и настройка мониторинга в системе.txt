@@ -1,0 +1,58 @@
+1. Мотивация
+
+   Внедрение мониторинга поможет выяснить и прогнозировать нагрузку на систему, что в свою очередь позволит
+   разворачивать дополнительные инстансы сервисов когда это необходимо и выключать неиспользуемые инстансы при небольшой
+   нагрузке
+   Также, метрики помогут вовремя заметить проблемы с работе приложения и своевременно среагировать, что положительно
+   скажется на пользовательском опыте
+   Анализ метрик, дополнительно, поможет в разборе проблем с задержками обработки заказов.
+
+   Таким образом, внедрение мониторинга улучшит пользовательский опыт при работе с приложением, что также повлияет на
+   отток клиентов, и поможет снизить затраты не дополнительные инстансы сервисов при низкой нагрузке.
+
+2. Выбор подхода к мониторингу
+
+   Для MES API, Shop API, CRM API - "Четыре золотых сигнала"
+   Для Очереди, Баз данных, S3 хранилища - USE
+
+   Используемые метрики:
+
+    - Очередь
+        Number of dead-letter-exchange letters in RabbitMQ (labels: Reason, Producer) - отслеживание сообщений, которые не были обработаны. Сигнализирует о проблемах.
+        Number of message in flight in RabbitMQ (labels: Producer) - Количество сообщений в работе. Рост укажет, что система не справляется
+    - Internet shop API:
+        Number of requests (RPS) for internet shop API (код ответа, эндпоинт, tenant) - Эта и следующая метрика позволяют выявить ошибки в работе системы, а также настроить автомасштабирование сервисов
+        Response time (latency) for shop API
+        Number of HTTP 200 for shop API - Эта и следующая метрика позволит оценить количество успешных/не успешных запросов и их соотношение
+        Number of HTTP 500 for shop API
+        Number of simultanious sessions for shop API - Позволить настроить автоматизацию масштабирования сервиса, также диагностировать ошибки при аномальном "поведении" сессий (рост числа, продолжительность)
+     - CRM API:
+        Number of requests (RPS) for CRM API
+        Response time (latency) for CRM API
+        Number of HTTP 200 for CRM API
+        Number of HTTP 500 for CRM API
+        Number of simultanious sessions for CRM API
+    - MES API:
+        Number of requests (RPS) for MES API
+        Response time (latency) for MES API
+        Number of HTTP 200 for MES API
+        Number of HTTP 500 for MES API
+        Number of simultanious sessions for MES API
+    - Shop DB:
+        Memory Utilisation for shop db instance - Эта и следующая метрики служат для диагностики работы сервиса БД (проблемы с кешем, сложными запросами, ресурсами)
+        Number of connections for shop db instance
+    - MES DB:
+        Memory Utilisation for MES db instance
+        Number of connections for MES db instance
+    - S3 storage:
+        Memory Utilisation for S3 storage instance
+        Number of connections for S3 storage instance
+
+3. План действий
+
+    - Подключение библиотек для сброра метрик в сервисах (Micrometer, Prometheus-net); Подключение экспортеров метрик
+      (postgres_exporter, rabbitmq_prometheus)
+    - Разворачивание инстанса для time-series базы сбора метрик - Prometheus
+    - Разворачивание инстанса Grafana для работы с метриками и дашбордами
+    - Настройка метрик, дашбордов, алертинга
+    - Дополнительно провести нагрузочное тестирование, проработать регламенты реагирования на инциденты.
