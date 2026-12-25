@@ -1,0 +1,27 @@
+@startuml
+actor Operator
+participant "MES API" as MES
+participant Cache
+participant "MES DB" as DB
+
+Operator -> MES: GET orders
+MES -> Cache: GET orders:list:{status}
+Cache --> MES: cache MISS
+MES -> DB: Select (Join, aggregation)
+DB --> MES
+MES -> Cache: SET orders:list:{status}, TTL 2 min
+MES --> Operator: 200 OK: orders
+
+alt
+    Operator -> MES: GET orders
+    MES -> Cache: GET orders:list:{status}
+    Cache --> MES: orders:list:{status}
+    MES --> Operator: 200 OK: orders
+end
+
+Operator -> MES: POST orders/{id}
+MES -> DB: Update status
+MES -> Cache: DEL: orders:list:{status}
+MES -> Cache: DEL: orders:list:{old-status}
+MES -> Operator: 200: OK: Updated
+@enduml
